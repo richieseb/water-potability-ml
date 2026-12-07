@@ -4,6 +4,17 @@ import pandas as pd
 import seaborn as sns
 
 
+def plot_missing_values(df: pd.DataFrame) -> plt.Figure:
+    missing = df.isnull().sum().sort_values(ascending=True)
+    fig, ax = plt.subplots(figsize=(8, 3.6))
+    ax.barh(missing.index, missing.values, color="#524da3")
+    ax.set_title("Missing Values by Column")
+    ax.set_xlabel("Missing Count")
+    ax.set_ylabel("Column")
+    fig.tight_layout()
+    return fig
+
+
 def plot_eda_overview(df: pd.DataFrame) -> plt.Figure:
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
     fig.suptitle("Water Potability — EDA", fontsize=14)
@@ -52,6 +63,38 @@ def plot_turbidity_and_corr(df: pd.DataFrame) -> plt.Figure:
         annot_kws={"size": 7.5},
     )
     axes[1].set_title("Feature correlations")
+    fig.tight_layout()
+    return fig
+
+
+def plot_all_features_boxplots(df: pd.DataFrame, feature_cols: list[str]) -> plt.Figure:
+    fig, axes = plt.subplots(3, 3, figsize=(13, 9))
+    for ax, feat in zip(axes.flat, feature_cols):
+        sns.boxplot(
+            data=df,
+            x="Potability",
+            y=feat,
+            palette={0: "#c05a36", 1: "#539069"},
+            ax=ax,
+        )
+        ax.set_title(feat)
+        ax.set_xticks([0, 1])
+        ax.set_xticklabels(["Not Safe (0)", "Safe (1)"])
+    fig.tight_layout()
+    return fig
+
+
+def plot_single_feature_dist(df: pd.DataFrame, feature: str) -> plt.Figure:
+    fig, ax = plt.subplots(figsize=(8, 3.8))
+    for label, grp, col in [
+        ("Not Safe (0)", df[df["Potability"] == 0][feature].dropna(), "#d99b82"),
+        ("Safe (1)", df[df["Potability"] == 1][feature].dropna(), "#7aa88b"),
+    ]:
+        ax.hist(grp, bins=30, alpha=0.82, label=label, color=col, edgecolor="white")
+    ax.set_title(f"{feature} Distribution by Potability")
+    ax.set_xlabel(feature)
+    ax.set_ylabel("Count")
+    ax.legend()
     fig.tight_layout()
     return fig
 
