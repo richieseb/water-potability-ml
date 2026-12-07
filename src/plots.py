@@ -72,29 +72,36 @@ def plot_all_features_boxplots(df: pd.DataFrame, feature_cols: list[str]) -> plt
     for ax, feat in zip(axes.flat, feature_cols):
         g0 = df[df["Potability"] == 0][feat].dropna().values
         g1 = df[df["Potability"] == 1][feat].dropna().values
-        bp = ax.boxplot(
-            [g0, g1],
-            labels=["Not Safe (0)", "Safe (1)"],
-            patch_artist=True,
-            flierprops=dict(
-                marker="d",
-                markersize=3.5,
-                markerfacecolor="#444444",
-                markeredgecolor="#444444",
-                alpha=0.7,
-            ),
-            medianprops=dict(color="#222222", linewidth=1.2),
-            whiskerprops=dict(color="#444444", linewidth=1.0),
-            capprops=dict(color="#444444", linewidth=1.0),
-        )
+        bp = ax.boxplot([g0, g1], patch_artist=True)
+
+        ax.set_xticks([1, 2])
+        ax.set_xticklabels(["Not Safe (0)", "Safe (1)"])
+
         bp["boxes"][0].set_facecolor("#c05a36")
         bp["boxes"][1].set_facecolor("#539069")
         for box in bp["boxes"]:
             box.set_edgecolor("#444444")
             box.set_linewidth(1.0)
+        for median in bp["medians"]:
+            median.set_color("#222222")
+            median.set_linewidth(1.2)
+        for whisker in bp["whiskers"]:
+            whisker.set_color("#444444")
+            whisker.set_linewidth(1.0)
+        for cap in bp["caps"]:
+            cap.set_color("#444444")
+            cap.set_linewidth(1.0)
+        for flier in bp["fliers"]:
+            flier.set_marker("d")
+            flier.set_markersize(3.5)
+            flier.set_markerfacecolor("#444444")
+            flier.set_markeredgecolor("#444444")
+            flier.set_alpha(0.7)
+
         ax.set_title(feat)
         ax.set_xlabel("Potability")
         ax.set_ylabel(feat)
+
     fig.tight_layout()
     return fig
 
