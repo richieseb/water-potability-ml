@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.DS_Store
+.streamlit/secrets.toml
+outputs/best_model.joblib
+# Raw dataset is not committed (Kaggle licence). See data/README.md
+data/*.csv
