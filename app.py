@@ -55,8 +55,40 @@ tab_eda, tab_model, tab_predict = st.tabs(
 )
 
 with tab_eda:
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Total Samples", len(df))
+    k2.metric("Not Safe (0)", int((df["Potability"] == 0).sum()))
+    k3.metric("Safe (1)", int((df["Potability"] == 1).sum()))
+    k4.metric("Total Missing Cells", int(df.isnull().sum().sum()))
+
+    st.subheader("1. Class Balance & pH vs. WHO Range")
     st.pyplot(plot_eda_overview(df), use_container_width=True)
+
+    st.subheader("2. Turbidity Distribution & Feature Correlation Matrix")
     st.pyplot(plot_turbidity_and_corr(df), use_container_width=True)
+
+    st.subheader("3. Missing Values & Summary Statistics")
+    col_m1, col_m2 = st.columns([1, 1.4])
+    with col_m1:
+        st.pyplot(plot_missing_values(df), use_container_width=True)
+    with col_m2:
+        summary_df = df.describe().T[["count", "mean", "std", "min", "50%", "max"]].copy()
+        summary_df["missing"] = df.isnull().sum().reindex(summary_df.index)
+        st.dataframe(summary_df.round(3), use_container_width=True)
+
+    st.subheader("4. All Water-Quality Parameters by Potability (Boxplots)")
+    st.pyplot(plot_all_features_boxplots(df, FEATURE_COLS), use_container_width=True)
+
+    st.subheader("5. Interactive Feature Deep Dive")
+    selected_feat = st.selectbox("Select Parameter", FEATURE_COLS, key="eda_feat_select")
+    c_left, c_right = st.columns([1.4, 1])
+    with c_left:
+        st.pyplot(plot_single_feature_dist(df, selected_feat), use_container_width=True)
+    with c_right:
+        st.markdown("**Group Medians by Potability**")
+        grp_stats = df.groupby("Potability")[selected_feat].agg(["count", "mean", "median", "std", "min", "max"])
+        grp_stats.index = ["Not Safe (0)", "Safe (1)"]
+        st.dataframe(grp_stats.round(3), use_container_width=True)
 
 with tab_model:
     m1, m2, m3, m4 = st.columns(4)
