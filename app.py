@@ -15,9 +15,12 @@ from sklearn.preprocessing import StandardScaler
 
 from src.data_prep import FEATURE_COLS, load_and_clean_data, split_dataset
 from src.plots import (
+    plot_all_features_boxplots,
     plot_confusion_comparison,
     plot_eda_overview,
+    plot_missing_values,
     plot_rf_feature_importance,
+    plot_single_feature_dist,
     plot_turbidity_and_corr,
 )
 
